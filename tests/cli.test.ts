@@ -60,7 +60,8 @@ const exits: [string[], number][] = [
   [[...bad, "--json"], 1],
   [good, 0],
   [[...sample, "nosuch"], 2],
-  [["audit", objectCourse], 1], // KNOWN DEFECT, fixed in WP-05 (uncaught exception also exits 1)
+  [[...sample, "nosuch", "--json"], 2],
+  [["audit", objectCourse], 1],
   [["audit", join(temp, "missing.json")], 2],
   [["audit", "docs/RULES.json"], 2],
   [["audit"], 0],
@@ -70,7 +71,12 @@ const exits: [string[], number][] = [
 ];
 
 test.each(exits)("exit for %j is %i", (args, status) => {
-  expect(cli(args).status).toBe(status);
+  const result = cli(args);
+  expect(result.status).toBe(status);
+  if (args.includes(objectCourse)) {
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toContain("[SCHEMA]");
+  }
 });
 
 test("rules --json matches the published rules", () => {
