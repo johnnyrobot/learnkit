@@ -1,0 +1,6 @@
+:root{}
+[data-theme="dark"]{}
+[data-theme="quiet"]{}
+@media (prefers-reduced-motion: reduce) { * { animation: none } }
+[data-line-spacing="wide"] { line-height: 2 }
+:focus-visible { outline: 2px solid currentColor }

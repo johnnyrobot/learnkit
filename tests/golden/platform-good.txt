@@ -1,0 +1,19 @@
+
+════ platform / delivery-layer audit — platform-good ════
+  ✓ PASS  [TEC-5] DTCG token file brand.tokens.json is valid
+  ✓ PASS  [NEU-5] 3 palettes detected
+           · base (default)
+           · theme=dark
+           · theme=quiet
+  ✓ PASS  [NEU-9] prefers-reduced-motion honored
+  ✓ PASS  [NEU-2] reader controls present: line spacing
+  ✓ PASS  [states] :focus-visible outline present (WCAG 2.4.7)
+
+──── needs human / component review (not auto-checkable) ────
+  · NEU-5 switcher UI reachable on every page (needs rendered pages)
+  · NEU-6 breadcrumbs / stable nav positioning (needs rendered pages)
+  · NEU-7 one-interaction stop on auto-content + resume (needs component review)
+  · TEC-1..4 ARIA tabs/dialog/custom-widget patterns (needs component + a11y test, e.g. Playwright/axe)
+  · TEC-6 cmi5 packaging (needs LMS export path)
+
+  0 error-severity finding(s).
