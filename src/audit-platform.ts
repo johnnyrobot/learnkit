@@ -161,7 +161,8 @@ if (asJson) {
   }
   console.log(`\n──── needs human / component review (not auto-checkable) ────`);
   for (const n of notCheckable) console.log(`  · ${n}`);
-  console.log(`  automatable per RULES.json but not implemented here: ${UNIMPLEMENTED_PLATFORM_RULES.join(", ")}`);
+  if (UNIMPLEMENTED_PLATFORM_RULES.length)
+    console.log(`  automatable per RULES.json but not implemented here: ${UNIMPLEMENTED_PLATFORM_RULES.join(", ")}`);
   console.log(`\n  ${errors} error-severity finding(s).`);
 }
 process.exitCode = errors > 0 ? 1 : 0;
