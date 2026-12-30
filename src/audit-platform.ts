@@ -39,6 +39,7 @@ const rel = (f: string) => path.relative(dirArg, f) || path.basename(f);
 const findings: Finding[] = [];
 const add = (f: Finding) => findings.push(f);
 
+const cssFiles = walk(dirArg, (f) => f.endsWith(".css"));
 // ---------- TEC-5: design tokens ----------
 const tokenFiles = walk(dirArg, (f) => /\.tokens(\.json)?$/.test(f));
 if (tokenFiles.length) {
@@ -81,12 +82,10 @@ if (tokenFiles.length) {
       return false;
     };
     for (const n of refs.keys()) if (hasCycle(n)) problems.push(`reference cycle involving ${n}`);
-    if (!/\.tokens(\.json)?$/.test(file)) problems.push(`file should use the .tokens.json extension`);
     if (problems.length) add({ ruleId: "TEC-5", severity: "error", message: `${problems.length} DTCG violation(s) in ${rel(file)}`, detail: problems.slice(0, 8) });
     else add({ ruleId: "TEC-5", severity: "pass", message: `DTCG token file ${rel(file)} is valid` });
   }
 } else {
-  const cssFiles = walk(dirArg, (f) => f.endsWith(".css"));
   const themeVars = new Set<string>();
   for (const f of cssFiles) for (const m of read(f).matchAll(/--[\w-]*color[\w-]*/gi)) themeVars.add(m[0]);
   add({
@@ -98,7 +97,6 @@ if (tokenFiles.length) {
 }
 
 // ---------- CSS-based neuroinclusion checks ----------
-const cssFiles = walk(dirArg, (f) => f.endsWith(".css"));
 const allCss = cssFiles.map(read).join("\n");
 
 if (!cssFiles.length) {

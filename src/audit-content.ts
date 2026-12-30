@@ -61,7 +61,6 @@ export type Course = {
   flashcards?: Flashcard[];
   rubrics?: Rubric[];
 };
-type Bundle = { courses: Record<string, Course> };
 type Rule = {
   id: string;
   category: string;
