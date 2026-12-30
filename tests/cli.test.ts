@@ -5,6 +5,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, expect, test } from "vitest";
 import rules from "../docs/RULES.json";
+import {
+  IMPLEMENTED_PLATFORM_RULES, PLATFORM_CHECKS_BEYOND_FLAG,
+  PLATFORM_ADJACENT_IDS, UNIMPLEMENTED_PLATFORM_RULES,
+} from "../src/platform-rules";
+import platform from "./golden/platform-bad.json";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 function cli(args: string[]) {
@@ -72,4 +77,18 @@ test("rules --json matches the published rules", () => {
   const result = cli(["rules", "--json"]);
   expect(result.status).toBe(0);
   expect(JSON.parse(result.stdout)).toEqual(rules);
+});
+
+test("platform findings use declared check IDs", () => {
+  const checked = [
+    ...IMPLEMENTED_PLATFORM_RULES,
+    ...PLATFORM_CHECKS_BEYOND_FLAG,
+    ...PLATFORM_ADJACENT_IDS,
+  ];
+  for (const { ruleId } of platform.findings) expect(checked).toContain(ruleId);
+});
+
+test("platform coverage accounts for every automatable platform rule", () => {
+  const ids = rules.rules.filter(r => r.scope === "platform" && r.automatable).map(r => r.id);
+  expect([...IMPLEMENTED_PLATFORM_RULES, ...UNIMPLEMENTED_PLATFORM_RULES].sort()).toEqual(ids.sort());
 });

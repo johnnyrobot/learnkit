@@ -15,5 +15,6 @@
   · NEU-7 one-interaction stop on auto-content + resume (needs component review)
   · TEC-1..4 ARIA tabs/dialog/custom-widget patterns (needs component + a11y test, e.g. Playwright/axe)
   · TEC-6 cmi5 packaging (needs LMS export path)
+  automatable per RULES.json but not implemented here: NEU-1
 
   0 error-severity finding(s).

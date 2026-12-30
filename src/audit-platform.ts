@@ -14,6 +14,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { UNIMPLEMENTED_PLATFORM_RULES } from "./platform-rules.js";
 
 type Severity = "error" | "warn" | "info" | "pass";
 type Finding = { ruleId: string; severity: Severity; message: string; detail?: string[] };
@@ -160,6 +161,7 @@ if (asJson) {
   }
   console.log(`\n──── needs human / component review (not auto-checkable) ────`);
   for (const n of notCheckable) console.log(`  · ${n}`);
+  console.log(`  automatable per RULES.json but not implemented here: ${UNIMPLEMENTED_PLATFORM_RULES.join(", ")}`);
   console.log(`\n  ${errors} error-severity finding(s).`);
 }
 process.exitCode = errors > 0 ? 1 : 0;
