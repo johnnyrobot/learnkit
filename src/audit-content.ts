@@ -209,6 +209,13 @@ function auditShape(course: Course): Finding[] {
   collection("flashcards", FLASHCARD_KEYS, "contentId", ["contentId"]);
   collection("rubrics", RUBRIC_KEYS, "contentId", ["contentId", "criteria"]);
   const domains = collection("objectivesByDomain", DOMAIN_KEYS, "domainName", ["domainName", "objectives"]);
+  const invalid: string[] = [];
+  domains.forEach((d, i) => {
+    if (isObj(d) && Array.isArray(d.objectives)) d.objectives.forEach((value, j) => {
+      if (typeof value !== "string") invalid.push(`objectivesByDomain[${i}].objectives[${j}]`);
+    });
+  });
+  if (invalid.length) out.push({ ruleId: "SCHEMA", severity: "error", message: "Objectives must be strings", examples: invalid });
   const objectiveCount = domains.reduce<number>(
     (n, d) => n + (isObj(d) && Array.isArray(d.objectives) ? d.objectives.length : 0),
     0,
@@ -229,7 +236,7 @@ function auditShape(course: Course): Finding[] {
 /** Normalize an objective reference like "PHOTO-1.3" or "1.1" to a shared key ("1.3"/"1.1"),
  *  falling back to the trimmed string for non-numeric ids. objective ids and objectiveTags must
  *  normalize to the same key to be considered aligned. */
-const normObj = (s: string | undefined): string => (s ?? "").match(/\d+(?:\.\d+)+/)?.[0] ?? (s ?? "").trim();
+const normObj = (s: unknown): string => typeof s === "string" ? s.match(/\d+(?:\.\d+)+/)?.[0] ?? s.trim() : "";
 const LONG_LESSON_MIN = 30; // STR-1 segmenting-candidate threshold (minutes)
 const TERM_DENSE_CHARS = 3500; // STR-2 pre-training / MM-1 visual threshold
 const WALL_PARA_CHARS = 650; // NEU-2 wall-of-text paragraph threshold
@@ -272,7 +279,9 @@ export function auditCourse(id: string, course: Course): Finding[] {
   };
   const lessons = asArray(course.lessons);
   const questions = asArray(course.questions);
-  const domains = asArray(course.objectivesByDomain);
+  const domains = asArray(course.objectivesByDomain).map(d => ({
+    ...d, objectives: asArray(d?.objectives).filter(o => typeof o === "string"),
+  }));
   const objectiveIds = new Set(
     domains.flatMap((d) => asArray(d?.objectives).map((o) => normObj(o))),
   );

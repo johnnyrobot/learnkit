@@ -1,3 +1,4 @@
+import rules from "../docs/RULES.json";
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
@@ -94,6 +95,14 @@ describe("coverage footer honesty", () => {
  * read. A clean audit must mean "read and passed", never "could not find it".
  */
 describe("input shape validation", () => {
+  it("reports object objectives from the OBJ-1 example as schema errors", () => {
+    const objective = JSON.parse(rules.rules.find(r => r.id === "OBJ-1")!.examples.after);
+    const findings = auditCourse("models", { objectivesByDomain: [{ domainName: "Models", objectives: [objective] }] });
+    expect(findings).toContainEqual(expect.objectContaining({
+      ruleId: "SCHEMA", severity: "error", examples: ["objectivesByDomain[0].objectives[0]"],
+    }));
+  });
+
   it.each([
     ["an array", [1, 2, 3]],
     ["a bare object", {}],
