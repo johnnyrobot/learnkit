@@ -50,9 +50,9 @@ const exits: [string[], number][] = [
   [sample, 0],
   [[...sample, "--json"], 0],
   [flawed, 1],
-  [[...flawed, "--json"], 0], // KNOWN DEFECT, fixed in WP-03
+  [[...flawed, "--json"], 1],
   [bad, 1],
-  [[...bad, "--json"], 0], // KNOWN DEFECT, fixed in WP-03
+  [[...bad, "--json"], 1],
   [good, 0],
   [[...sample, "nosuch"], 0], // KNOWN DEFECT, fixed in WP-04
   [["audit", objectCourse], 1], // KNOWN DEFECT, fixed in WP-05 (uncaught exception also exits 1)

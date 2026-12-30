@@ -148,6 +148,7 @@ const notCheckable = [
   "TEC-6 cmi5 packaging (needs LMS export path)",
 ];
 
+const errors = findings.filter((f) => f.severity === "error").length;
 if (asJson) {
   console.log(JSON.stringify({ dir: dirArg, findings, needsHumanReview: notCheckable }, null, 2));
 } else {
@@ -159,7 +160,6 @@ if (asJson) {
   }
   console.log(`\n──── needs human / component review (not auto-checkable) ────`);
   for (const n of notCheckable) console.log(`  · ${n}`);
-  const errors = findings.filter((f) => f.severity === "error").length;
   console.log(`\n  ${errors} error-severity finding(s).`);
-  process.exitCode = errors > 0 ? 1 : 0;
 }
+process.exitCode = errors > 0 ? 1 : 0;

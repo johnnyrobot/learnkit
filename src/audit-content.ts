@@ -505,18 +505,18 @@ export function runCli(): void {
   }
 
   const notAudited = ruleset.rules.filter((r) => !(IMPLEMENTED_CONTENT_RULES as readonly string[]).includes(r.id));
+  const totalErrors = Object.values(report).flat().filter(f => f.severity === "error").length;
   if (asJson) {
+    process.exitCode ??= totalErrors > 0 ? 1 : 0;
     console.log(JSON.stringify({ file, report, coverage: { audited: contentAuto.map((r) => r.id), notAuditedHere: notAudited.map((r) => r.id) } }, null, 2));
     return;
   }
   const icon = (s: Severity) => (s === "error" ? "✗ ERROR" : s === "warn" ? "▲ WARN " : "· info ");
-  let totalErrors = 0;
   for (const id of ids) {
     const findings = report[id] ?? [];
     console.log(`\n════ ${id} ════`);
     if (!findings.length) { console.log("  ✓ no findings from content-scoped auto checks"); continue; }
     for (const f of findings.sort((a, b) => ("error warn info".indexOf(a.severity) - "error warn info".indexOf(b.severity)))) {
-      if (f.severity === "error") totalErrors++;
       const rule = ruleById.get(f.ruleId);
       console.log(`  ${icon(f.severity)} [${f.ruleId}] ${f.message}`);
       if (rule) console.log(`           ↳ ${rule.title}  (${rule.tier})`);
