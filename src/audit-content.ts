@@ -215,7 +215,17 @@ function auditShape(course: Course): Finding[] {
       if (typeof value !== "string") invalid.push(`objectivesByDomain[${i}].objectives[${j}]`);
     });
   });
-  if (invalid.length) out.push({ ruleId: "SCHEMA", severity: "error", message: "Objectives must be strings", examples: invalid });
+  questions.forEach((q, i) => {
+    if (isObj(q) && q.objective !== undefined && typeof q.objective !== "string") invalid.push(`questions[${i}].objective`);
+  });
+  lessons.forEach((lesson, i) => {
+    if (isObj(lesson) && Array.isArray(lesson.objectiveTags)) lesson.objectiveTags.forEach((tag, j) => {
+      if (typeof tag !== "string") invalid.push(`lessons[${i}].objectiveTags[${j}]`);
+    });
+  });
+  if (invalid.length) out.push({
+    ruleId: "SCHEMA", severity: "error", message: `${invalid.length} objective(s) or references must be strings`, examples: first(invalid),
+  });
   const objectiveCount = domains.reduce<number>(
     (n, d) => n + (isObj(d) && Array.isArray(d.objectives) ? d.objectives.length : 0),
     0,

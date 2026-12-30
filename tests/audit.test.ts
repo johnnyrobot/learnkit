@@ -103,6 +103,16 @@ describe("input shape validation", () => {
     }));
   });
 
+  it("reports non-string objective references before normalization", () => {
+    const course = loadCourses(tmpJson({
+      lessons: [{ contentId: "l", slug: "models", title: "Models", objectiveTags: [1] }],
+      questions: [{ contentId: "q", stem: "Which model?", objective: {} }],
+    })).course;
+    expect(auditCourse("models", course)).toContainEqual(expect.objectContaining({
+      ruleId: "SCHEMA", severity: "error", examples: ["questions[0].objective", "lessons[0].objectiveTags[0]"],
+    }));
+  });
+
   it.each([
     ["an array", [1, 2, 3]],
     ["a bare object", {}],
