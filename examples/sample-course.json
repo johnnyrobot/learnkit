@@ -1,5 +1,5 @@
 {
-  "_comment": "LearnKit sample course — a clean, subject-agnostic example that passes `learnkit audit` with zero findings. Use it as a template for the content schema (see docs/CONTENT_SCHEMA.md). Note the good-practice patterns: each objective is taught by >=2 lessons (spacing), every question carries a cognitiveLevel and a per-choice rationale (informational feedback), every item carries a formative/summative role with practice before the graded item (ASM-1), the rubric describes observable performance and its impact rather than grading adjectives (RUB-1), the item mix favors application over recall, and learning outcomes use single measurable verbs.",
+  "_comment": "LearnKit sample course — a clean, subject-agnostic example that passes `learnkit audit` with zero findings. Use it as a template for the content schema. Note the good-practice patterns: each objective is taught by >=2 lessons (spacing), every question carries a cognitiveLevel and a per-choice rationale (informational feedback), every item carries a formative/summative role with practice before the graded item (ASM-1), the rubric describes observable performance and its impact rather than grading adjectives (RUB-1), the item mix favors application over recall, and learning outcomes use single measurable verbs.",
   "version": 2,
   "courses": {
     "photosynthesis-basics": {

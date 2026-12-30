@@ -1,7 +1,7 @@
 # Documentation License — Creative Commons Attribution 4.0 International (CC BY 4.0)
 
 The documentation and research content in this repository — specifically everything under `docs/`
-(including `SOURCE_OF_TRUTH.md`, `RULES.json`, `RESEARCH.md`, and `CONTENT_SCHEMA.md`), the
+(currently `RULES.json`), the
 `README.md`, and the example content under `examples/` — is licensed under the Creative Commons
 Attribution 4.0 International License.
 
@@ -27,7 +27,7 @@ Human-readable summary: https://creativecommons.org/licenses/by/4.0/
 
 ---
 
-Note on sources: `RULES.json` and `RESEARCH.md` cite external standards and peer-reviewed research
+Note on sources: `docs/RULES.json` cites external standards and peer-reviewed research
 (W3C, CAST, 1EdTech, journal articles, etc.). Those sources are owned by their respective authors and
 are referenced, not relicensed. CC BY 4.0 covers LearnKit's own synthesis, wording, and structure.
 

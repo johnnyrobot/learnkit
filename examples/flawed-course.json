@@ -1,5 +1,5 @@
 {
-  "_comment": "LearnKit COUNTER-EXAMPLE — a deliberately flawed course. It is the mirror of examples/sample-course.json: where the sample must audit with zero findings, this one must keep producing findings across every rule the content auditor implements. tests/audit.test.ts asserts both. Do not 'fix' the problems below; they are the fixture. Each is annotated in docs/CONTENT_SCHEMA.md.",
+  "_comment": "LearnKit COUNTER-EXAMPLE — a deliberately flawed course. It is the mirror of examples/sample-course.json: where the sample must audit with zero findings, this one must keep producing findings across every rule the content auditor implements. tests/audit.test.ts asserts both. Do not 'fix' the problems below; they are the fixture.",
   "version": 2,
   "courses": {
     "flawed-course": {

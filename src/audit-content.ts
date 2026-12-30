@@ -2,12 +2,12 @@
  * LearnKit — content audit.
  *
  * Validates instructional content against the automatable, content-scoped rules in
- * ../docs/RULES.json (derived from ../docs/SOURCE_OF_TRUTH.md).
+ * ../docs/RULES.json.
  *
  * Input JSON is either:
  *   - a bundle:  { "courses": { "<id>": <Course>, ... } }
  *   - a single course object (audited under the id "course")
- * See ../docs/CONTENT_SCHEMA.md for the Course shape. The input shape is validated before any rule
+ * See ../examples/sample-course.json for the Course shape. The input shape is validated before any rule
  * runs: a document that matches neither form is refused (exit 2), and drifted field names or a
  * course with nothing in it report as error-severity SCHEMA findings. A clean audit therefore means
  * "content was read and passed", never "the auditor could not find the content".
@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// ---------- content model (see docs/CONTENT_SCHEMA.md) ----------
+// ---------- content model (see examples/sample-course.json) ----------
 type ObjectiveDomain = { domainName: string; objectives: string[] };
 type Lesson = {
   contentId: string;
@@ -137,14 +137,14 @@ export function loadCourses(file: string): Record<string, Course> {
   const doc = JSON.parse(fs.readFileSync(file, "utf8"));
   if (!isObj(doc))
     throw new Error(
-      `unrecognized shape: expected a JSON object — a bundle {"courses":{…}} or a single course — but got ${Array.isArray(doc) ? "an array" : typeof doc}. See docs/CONTENT_SCHEMA.md`,
+      `unrecognized shape: expected a JSON object — a bundle {"courses":{…}} or a single course — but got ${Array.isArray(doc) ? "an array" : typeof doc}. See examples/sample-course.json`,
     );
 
   if ("courses" in doc) {
     const courses = doc.courses;
-    if (!isObj(courses)) throw new Error(`"courses" must be an object keyed by course id. See docs/CONTENT_SCHEMA.md`);
+    if (!isObj(courses)) throw new Error(`"courses" must be an object keyed by course id. See examples/sample-course.json`);
     const notObjects = Object.entries(courses).filter(([, c]) => !isObj(c)).map(([k]) => k);
-    if (notObjects.length) throw new Error(`course(s) not shaped as objects: ${notObjects.join(", ")}. See docs/CONTENT_SCHEMA.md`);
+    if (notObjects.length) throw new Error(`course(s) not shaped as objects: ${notObjects.join(", ")}. See examples/sample-course.json`);
     if (!Object.keys(courses).length) throw new Error(`"courses" is empty — there is nothing to audit`);
     return courses as Record<string, Course>;
   }
@@ -152,7 +152,7 @@ export function loadCourses(file: string): Record<string, Course> {
   // Single-course form: require at least one recognized field, so junk cannot pass as an empty course.
   if (!COURSE_KEYS.some((k) => k in doc))
     throw new Error(
-      `unrecognized shape: no "courses" key, and none of ${COURSE_KEYS.join(", ")}. See docs/CONTENT_SCHEMA.md`,
+      `unrecognized shape: no "courses" key, and none of ${COURSE_KEYS.join(", ")}. See examples/sample-course.json`,
     );
   return { course: doc as Course };
 }

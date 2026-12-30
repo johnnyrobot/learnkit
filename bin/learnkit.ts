@@ -39,7 +39,7 @@ switch (cmd) {
     if (rest.includes("--json")) { console.log(JSON.stringify(ruleset, null, 2)); break; }
     for (const r of ruleset.rules)
       console.log(`${r.id.padEnd(8)} [${r.scope}/${r.tier}] ${r.title}`);
-    console.log(`\n${ruleset.rules.length} rules, ${ruleset.prohibited.length} prohibited patterns. See docs/SOURCE_OF_TRUTH.md.`);
+    console.log(`\n${ruleset.rules.length} rules, ${ruleset.prohibited.length} prohibited patterns.`);
     break;
   }
   default:
@@ -51,6 +51,6 @@ Usage:
   learnkit rules [--json]                           list the rule set
   learnkit help
 
-Docs: docs/SOURCE_OF_TRUTH.md · Rules: docs/RULES.json · Research: docs/RESEARCH.md`);
+Rules: docs/RULES.json`);
     process.exit(cmd && cmd !== "help" ? 2 : 0);
 }
