@@ -54,7 +54,7 @@ const exits: [string[], number][] = [
   [bad, 1],
   [[...bad, "--json"], 1],
   [good, 0],
-  [[...sample, "nosuch"], 0], // KNOWN DEFECT, fixed in WP-04
+  [[...sample, "nosuch"], 2],
   [["audit", objectCourse], 1], // KNOWN DEFECT, fixed in WP-05 (uncaught exception also exits 1)
   [["audit", join(temp, "missing.json")], 2],
   [["audit", "docs/RULES.json"], 2],

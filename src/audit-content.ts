@@ -499,15 +499,16 @@ export function runCli(): void {
 
   const ids = onlyId ? [onlyId] : Object.keys(courses);
   const report: Record<string, Finding[]> = {};
+  let unknownId = false;
   for (const id of ids) {
-    if (!courses[id]) { console.error(`Unknown course: ${id}`); process.exitCode = 2; continue; }
+    if (!Object.hasOwn(courses, id)) { console.error(`Unknown course: ${id}`); unknownId = true; continue; }
     report[id] = auditCourse(id, courses[id]);
   }
 
   const notAudited = ruleset.rules.filter((r) => !(IMPLEMENTED_CONTENT_RULES as readonly string[]).includes(r.id));
   const totalErrors = Object.values(report).flat().filter(f => f.severity === "error").length;
+  process.exitCode = unknownId ? 2 : totalErrors > 0 ? 1 : 0;
   if (asJson) {
-    process.exitCode ??= totalErrors > 0 ? 1 : 0;
     console.log(JSON.stringify({ file, report, coverage: { audited: contentAuto.map((r) => r.id), notAuditedHere: notAudited.map((r) => r.id) } }, null, 2));
     return;
   }
@@ -530,7 +531,6 @@ export function runCli(): void {
     console.log(`  content-scoped but NOT yet implemented here: ${UNIMPLEMENTED_CONTENT_RULES.join(", ")}`);
   console.log(`  NOT audited here (needs platform/pipeline/human review): ${notAudited.filter((r) => !UNIMPLEMENTED_CONTENT_RULES.includes(r.id)).map((r) => r.id).join(", ")}`);
   console.log(`\n  ${totalErrors} error-severity finding(s) across ${ids.length} course(s).`);
-  process.exitCode = totalErrors > 0 ? 1 : 0;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
