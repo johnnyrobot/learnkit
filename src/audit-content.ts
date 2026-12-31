@@ -61,7 +61,6 @@ export type Course = {
   flashcards?: Flashcard[];
   rubrics?: Rubric[];
 };
-type Bundle = { courses: Record<string, Course> };
 type Rule = {
   id: string;
   category: string;
@@ -210,6 +209,23 @@ function auditShape(course: Course): Finding[] {
   collection("flashcards", FLASHCARD_KEYS, "contentId", ["contentId"]);
   collection("rubrics", RUBRIC_KEYS, "contentId", ["contentId", "criteria"]);
   const domains = collection("objectivesByDomain", DOMAIN_KEYS, "domainName", ["domainName", "objectives"]);
+  const invalid: string[] = [];
+  domains.forEach((d, i) => {
+    if (isObj(d) && Array.isArray(d.objectives)) d.objectives.forEach((value, j) => {
+      if (typeof value !== "string") invalid.push(`objectivesByDomain[${i}].objectives[${j}]`);
+    });
+  });
+  questions.forEach((q, i) => {
+    if (isObj(q) && q.objective !== undefined && typeof q.objective !== "string") invalid.push(`questions[${i}].objective`);
+  });
+  lessons.forEach((lesson, i) => {
+    if (isObj(lesson) && Array.isArray(lesson.objectiveTags)) lesson.objectiveTags.forEach((tag, j) => {
+      if (typeof tag !== "string") invalid.push(`lessons[${i}].objectiveTags[${j}]`);
+    });
+  });
+  if (invalid.length) out.push({
+    ruleId: "SCHEMA", severity: "error", message: `${invalid.length} objective(s) or references must be strings`, examples: first(invalid),
+  });
   const objectiveCount = domains.reduce<number>(
     (n, d) => n + (isObj(d) && Array.isArray(d.objectives) ? d.objectives.length : 0),
     0,
@@ -230,7 +246,7 @@ function auditShape(course: Course): Finding[] {
 /** Normalize an objective reference like "PHOTO-1.3" or "1.1" to a shared key ("1.3"/"1.1"),
  *  falling back to the trimmed string for non-numeric ids. objective ids and objectiveTags must
  *  normalize to the same key to be considered aligned. */
-const normObj = (s: string | undefined): string => (s ?? "").match(/\d+(?:\.\d+)+/)?.[0] ?? (s ?? "").trim();
+const normObj = (s: unknown): string => typeof s === "string" ? s.match(/\d+(?:\.\d+)+/)?.[0] ?? s.trim() : "";
 const LONG_LESSON_MIN = 30; // STR-1 segmenting-candidate threshold (minutes)
 const TERM_DENSE_CHARS = 3500; // STR-2 pre-training / MM-1 visual threshold
 const WALL_PARA_CHARS = 650; // NEU-2 wall-of-text paragraph threshold
@@ -273,7 +289,9 @@ export function auditCourse(id: string, course: Course): Finding[] {
   };
   const lessons = asArray(course.lessons);
   const questions = asArray(course.questions);
-  const domains = asArray(course.objectivesByDomain);
+  const domains = asArray(course.objectivesByDomain).map(d => ({
+    ...d, objectives: asArray(d?.objectives).filter(o => typeof o === "string"),
+  }));
   const objectiveIds = new Set(
     domains.flatMap((d) => asArray(d?.objectives).map((o) => normObj(o))),
   );
@@ -500,24 +518,27 @@ export function runCli(): void {
 
   const ids = onlyId ? [onlyId] : Object.keys(courses);
   const report: Record<string, Finding[]> = {};
+  let totalErrors = 0;
+  let unknownId = false;
   for (const id of ids) {
-    if (!courses[id]) { console.error(`Unknown course: ${id}`); process.exitCode = 2; continue; }
+    if (!Object.hasOwn(courses, id)) { console.error(`Unknown course: ${id}`); unknownId = true; continue; }
     report[id] = auditCourse(id, courses[id]);
+    totalErrors += report[id].filter(f => f.severity === "error").length;
   }
 
   const notAudited = ruleset.rules.filter((r) => !(IMPLEMENTED_CONTENT_RULES as readonly string[]).includes(r.id));
+  if (unknownId) process.exitCode = 2;
+  else process.exitCode = totalErrors > 0 ? 1 : 0;
   if (asJson) {
     console.log(JSON.stringify({ file, report, coverage: { audited: contentAuto.map((r) => r.id), notAuditedHere: notAudited.map((r) => r.id) } }, null, 2));
     return;
   }
   const icon = (s: Severity) => (s === "error" ? "✗ ERROR" : s === "warn" ? "▲ WARN " : "· info ");
-  let totalErrors = 0;
   for (const id of ids) {
     const findings = report[id] ?? [];
     console.log(`\n════ ${id} ════`);
     if (!findings.length) { console.log("  ✓ no findings from content-scoped auto checks"); continue; }
     for (const f of findings.sort((a, b) => ("error warn info".indexOf(a.severity) - "error warn info".indexOf(b.severity)))) {
-      if (f.severity === "error") totalErrors++;
       const rule = ruleById.get(f.ruleId);
       console.log(`  ${icon(f.severity)} [${f.ruleId}] ${f.message}`);
       if (rule) console.log(`           ↳ ${rule.title}  (${rule.tier})`);
@@ -531,7 +552,6 @@ export function runCli(): void {
     console.log(`  content-scoped but NOT yet implemented here: ${UNIMPLEMENTED_CONTENT_RULES.join(", ")}`);
   console.log(`  NOT audited here (needs platform/pipeline/human review): ${notAudited.filter((r) => !UNIMPLEMENTED_CONTENT_RULES.includes(r.id)).map((r) => r.id).join(", ")}`);
   console.log(`\n  ${totalErrors} error-severity finding(s) across ${ids.length} course(s).`);
-  process.exitCode = totalErrors > 0 ? 1 : 0;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

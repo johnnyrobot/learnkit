@@ -1,0 +1,41 @@
+{
+  "dir": "<dir>",
+  "findings": [
+    {
+      "ruleId": "TEC-5",
+      "severity": "info",
+      "message": "no DTCG token files found; 0 color-ish CSS custom properties across 1 stylesheet(s)",
+      "detail": [
+        "OK for a single-target web app. For multi-platform export (iOS/Android/design tools), adopt one DTCG .tokens.json source and generate CSS from it."
+      ]
+    },
+    {
+      "ruleId": "NEU-5",
+      "severity": "warn",
+      "message": "only 0 palette(s) detected — target >=3 (e.g. default, low-stimulation, dark)",
+      "detail": []
+    },
+    {
+      "ruleId": "NEU-9",
+      "severity": "error",
+      "message": "no @media (prefers-reduced-motion: reduce) rule found — animations may ignore the user/OS motion preference"
+    },
+    {
+      "ruleId": "NEU-2",
+      "severity": "warn",
+      "message": "no line-spacing/reading-width controls detected in CSS"
+    },
+    {
+      "ruleId": "states",
+      "severity": "warn",
+      "message": "no :focus-visible outline rule found"
+    }
+  ],
+  "needsHumanReview": [
+    "NEU-5 switcher UI reachable on every page (needs rendered pages)",
+    "NEU-6 breadcrumbs / stable nav positioning (needs rendered pages)",
+    "NEU-7 one-interaction stop on auto-content + resume (needs component review)",
+    "TEC-1..4 ARIA tabs/dialog/custom-widget patterns (needs component + a11y test, e.g. Playwright/axe)",
+    "TEC-6 cmi5 packaging (needs LMS export path)"
+  ]
+}

@@ -14,6 +14,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { UNIMPLEMENTED_PLATFORM_RULES } from "./platform-rules.js";
 
 type Severity = "error" | "warn" | "info" | "pass";
 type Finding = { ruleId: string; severity: Severity; message: string; detail?: string[] };
@@ -39,6 +40,7 @@ const rel = (f: string) => path.relative(dirArg, f) || path.basename(f);
 const findings: Finding[] = [];
 const add = (f: Finding) => findings.push(f);
 
+const cssFiles = walk(dirArg, (f) => f.endsWith(".css"));
 // ---------- TEC-5: design tokens ----------
 const tokenFiles = walk(dirArg, (f) => /\.tokens(\.json)?$/.test(f));
 if (tokenFiles.length) {
@@ -81,12 +83,10 @@ if (tokenFiles.length) {
       return false;
     };
     for (const n of refs.keys()) if (hasCycle(n)) problems.push(`reference cycle involving ${n}`);
-    if (!/\.tokens(\.json)?$/.test(file)) problems.push(`file should use the .tokens.json extension`);
     if (problems.length) add({ ruleId: "TEC-5", severity: "error", message: `${problems.length} DTCG violation(s) in ${rel(file)}`, detail: problems.slice(0, 8) });
     else add({ ruleId: "TEC-5", severity: "pass", message: `DTCG token file ${rel(file)} is valid` });
   }
 } else {
-  const cssFiles = walk(dirArg, (f) => f.endsWith(".css"));
   const themeVars = new Set<string>();
   for (const f of cssFiles) for (const m of read(f).matchAll(/--[\w-]*color[\w-]*/gi)) themeVars.add(m[0]);
   add({
@@ -98,7 +98,6 @@ if (tokenFiles.length) {
 }
 
 // ---------- CSS-based neuroinclusion checks ----------
-const cssFiles = walk(dirArg, (f) => f.endsWith(".css"));
 const allCss = cssFiles.map(read).join("\n");
 
 if (!cssFiles.length) {
@@ -150,6 +149,7 @@ const notCheckable = [
   "TEC-6 cmi5 packaging (needs LMS export path)",
 ];
 
+const errors = findings.filter((f) => f.severity === "error").length;
 if (asJson) {
   console.log(JSON.stringify({ dir: dirArg, findings, needsHumanReview: notCheckable }, null, 2));
 } else {
@@ -161,7 +161,8 @@ if (asJson) {
   }
   console.log(`\n──── needs human / component review (not auto-checkable) ────`);
   for (const n of notCheckable) console.log(`  · ${n}`);
-  const errors = findings.filter((f) => f.severity === "error").length;
+  if (UNIMPLEMENTED_PLATFORM_RULES.length)
+    console.log(`  automatable per RULES.json but not implemented here: ${UNIMPLEMENTED_PLATFORM_RULES.join(", ")}`);
   console.log(`\n  ${errors} error-severity finding(s).`);
-  process.exitCode = errors > 0 ? 1 : 0;
 }
+process.exitCode = errors > 0 ? 1 : 0;

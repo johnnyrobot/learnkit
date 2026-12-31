@@ -1,0 +1,10 @@
+
+════ photosynthesis-basics ════
+  ✓ no findings from content-scoped auto checks
+
+──── coverage ────
+  input shape: validated — unreadable shapes are refused, and misspelled fields or empty courses report as SCHEMA errors rather than passing silently
+  audited (checked by this auditor): OBJ-1, OBJ-2, OBJ-4, OBJ-7, STR-1, STR-2, MM-1, MM-2, MM-3, SPC-1, SPC-2, ASM-1, ASM-3, FBK-1, RUB-1, NEU-2, NEU-8, NEU-10
+  NOT audited here (needs platform/pipeline/human review): OBJ-3, OBJ-5, OBJ-6, STR-3, STR-4, STR-5, MM-4, MM-5, SPC-3, SPC-4, SPC-5, SPC-6, SPC-7, ASM-2, FBK-2, RUB-2, MOT-1, MOT-2, MOT-3, MOT-4, MOT-5, MOT-6, NEU-1, NEU-3, NEU-4, NEU-5, NEU-6, NEU-7, NEU-9, NEU-11, NEU-12, TEC-1, TEC-2, TEC-3, TEC-4, TEC-5, TEC-6, TEC-7, TEC-8
+
+  0 error-severity finding(s) across 1 course(s).
